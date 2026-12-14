@@ -1,58 +1,30 @@
 import { Atmosphere } from "./atmosphere.js";
-import { Fluid } from "./fluid.js";
-import { drawBase, drawGlass, glow, molds, oval } from "./materials.js";
+import { typeset, molds } from "./materials.js";
 
-function renderLamp(ctx, fluid, config, time, ripples, scale) {
-  const mold = molds[config.glass];
-  const p = config.palette;
-  const radius = mold.width;
-  const y = mold.top + (458 - mold.top) * 0.65;
-  glow(ctx, 0, y, radius * 2.16, 339, p.medium, 0.26);
-  glow(ctx, 0, 435, radius * 1.64, 135, p.wax, 0.17);
-  glow(ctx, 0, 596, 215, 35, p.medium, 0.57);
-  glow(ctx, 0, 595, 183, 9, p.hot, 0.42);
-  oval(ctx, 0, 596, 119, 9, "#080510af");
-  drawGlass(ctx, mold, config, () => fluid.paint(ctx, mold, time, config, ripples, scale));
+export function preview(canvas, group, config) {
+  const rows = { glass: 14, base: 8, fluid: 8, preset: 28 }[group];
+  const grid = typeset(config, 0, [], rows, group);
+  fit(grid, canvas);
 }
 
-const sampleFluid = new Fluid();
-
-// Render miniatures from the same hardware and shader as the live lamp.
-export function preview(canvas, group, config) {
-  const ctx = canvas.getContext("2d");
-  const { width, height } = canvas;
-  ctx.clearRect(0, 0, width, height);
-  ctx.save();
-  const shape = molds[config.glass];
-  if (group === "base") {
-    ctx.translate(width / 2, height * 0.5);
-    const scale = Math.min(width / 380, height / 192);
-    ctx.scale(scale, scale);
-    ctx.translate(0, -520);
-    drawBase(ctx, molds.rocket, config);
-  } else if (group === "fluid") {
-    const scale = width / 128;
-    ctx.translate(width / 2, height * 0.5);
-    ctx.scale(scale, scale);
-    ctx.translate(10, -285);
-    ctx.fillStyle = config.palette.liquid;
-    ctx.fillRect(-120, 50, 240, 410);
-    sampleFluid.paint(ctx, molds.capsule, 0, config, [], 0.93);
-  } else {
-    const scale = Math.min(height / 645, width / (2 * shape.width + 44));
-    ctx.translate(width / 2, height / 2 - 292 * scale);
-    ctx.scale(scale, scale);
-    renderLamp(ctx, sampleFluid, config, 0, [], Math.min(0.55, scale));
-  }
-  ctx.restore();
+function fit(grid, canvas, glow = false) {
+  const size = Math.min(canvas.width / (grid.cols * 0.57), canvas.height / grid.rows);
+  grid.paint(
+    canvas,
+    size * 0.57,
+    size,
+    (canvas.width - grid.cols * size * 0.57) / 2,
+    (canvas.height - grid.rows * size) / 2,
+    glow,
+  );
 }
 
 export class Lamp {
   constructor(canvas, sky) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+
     this.air = new Atmosphere(sky);
-    this.fluid = new Fluid();
+
     this.time = 0;
     this.paused = true;
     this.solo = false;
@@ -85,16 +57,17 @@ export class Lamp {
   resize() {
     this.air.resize();
     const { canvas } = this;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.max(1, Math.min(2, 1600 / canvas.clientHeight));
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h || !this.config) return;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     this.center = w / 2;
     this.scale = Math.min(h / 646, w / 466);
     this.top = (h - this.scale * 600) / 2;
+    this.rows = Math.min(93, Math.max(42, Math.round(this.scale * 75)));
     this.repaint();
   }
 
@@ -178,15 +151,15 @@ export class Lamp {
   draw(dt) {
     this.air.paint(dt, this.config.palette);
     if (!this.solo) {
-      const { ctx, canvas, scale } = this;
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      ctx.save();
-      ctx.translate(this.center, this.top);
-      ctx.scale(scale, scale);
-      renderLamp(ctx, this.fluid, this.config, this.time, this.ripples, Math.min(1.55, scale * 1.35));
-      ctx.restore();
+      this.grid = typeset(this.config, this.time, this.ripples, this.rows);
+      fit(this.grid, this.canvas, true);
     }
     this.dirty = false;
+  }
+
+  text() {
+    if (this.dirty) this.draw(0);
+    return this.solo ? this.air.grid.text() : this.grid.text();
   }
 
   snapshot() {
@@ -199,10 +172,12 @@ export class Lamp {
     ctx.drawImage(sky, 0, 0);
     if (!this.solo) {
       // Frame the wallpaper independently of the controls on narrow screens.
-      const scale = Math.min(out.width / 466, out.height / 720);
-      ctx.translate(out.width / 2, (out.height - scale * 600) / 2);
-      ctx.scale(scale, scale);
-      renderLamp(ctx, this.fluid, this.config, this.time, this.ripples, scale * 1.5);
+      const height = Math.min(out.width / 0.75, out.height * 0.925);
+      const print = document.createElement("canvas");
+      print.width = Math.round(height * 0.75);
+      print.height = Math.round(height);
+      fit(this.grid, print, true);
+      ctx.drawImage(print, (out.width - print.width) / 2, (out.height - height) / 2);
     }
     return out;
   }

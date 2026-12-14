@@ -1,14 +1,18 @@
-# MELTFORM Lava Lab
+# MELTFORM // ASCII Lava Lab
 
-[Open Lava Lab](https://bdesbrisay.github.io/meltform/) and pick a lamp from the shelf. Mix six glass shapes, six bases, eight palettes and six fluids. The moving ASCII field behind the lamp takes on its colors.
+[Build a lamp](https://bdesbrisay.github.io/meltform/) or [play with the ASCII field](https://bdesbrisay.github.io/meltform/#view=ascii).
 
-- Drag through the lamp or choose Stir to disturb the fluid. Move across the background to bend the letters.
-- Use the arrows to browse eight presets, or try Surprise me for a different combination.
-- Switch to [ASCII](https://bdesbrisay.github.io/meltform/#view=ascii) to play with the background alone. Both views support fullscreen, pause, share links and PNG wallpapers.
-- Press Space to stir or M to change the palette when focus is outside a control. Reduced motion starts both animations paused.
+Each frame is a grid of printable characters. Slashes outline the glass, bands of punctuation form the base, and the moving liquid uses a different alphabet for each fluid. The same character rows drive the animation, PNG wallpaper and plain-text copy.
+
+- Start with one of eight presets. Mix six glass shapes, six bases, eight palettes and six fluids.
+- Enter up to 16 ASCII characters in **Lava text** to fill the drops with your own pattern. On phones, open **Fluid** first.
+- Drag through the wax or press **Stir** to send punctuation flying. Move across the background to bend its letters.
+- Pause a frame and choose **Copy ASCII**. Paste it into a monospace editor with line wrapping off. **Save PNG** preserves colors and glow.
+- **Share** includes the current design and any lava text in the link. **ASCII Field** opens the background alone without losing your lamp.
+- Press Space to stir or M to change the palette when focus is outside a control. Reduced motion starts the scene paused.
 
 ## Local development
 
 With Python 3 available, run `npm run dev` and open http://127.0.0.1:49317. Run `npm ci`, `npx playwright install chromium` and `npx builtwright run --all` to verify the browser flows.
 
-The static app uses Canvas 2D and native browser modules. It makes no external asset requests. The bundled DM Sans and Instrument Serif files come from Fontsource. See [DM Sans](fonts/dm-sans-LICENSE.txt) and [Instrument Serif](fonts/instrument-serif-LICENSE.txt) for the font licenses.
+The static app uses Canvas 2D and native browser modules with no runtime dependencies or external asset requests. [JetBrains Mono](fonts/jetbrains-mono-LICENSE.txt) is bundled locally via Fontsource.

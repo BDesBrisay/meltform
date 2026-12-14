@@ -2,10 +2,10 @@
 
 ## Shipped
 
-- One page combines Lava Lab and the original interactive ASCII field. Both views have a fullscreen mode, shared playback controls and PNG export.
-- The material and fluid renderers draw eight presets and the part picker. Phone screens use a tabbed editor to keep the lamp visible while changing parts.
-- Existing design fragments, saved settings and bookmarks to `ambient.html` continue to work.
+- A single ASCII studio renders all eight presets, the individual part previews, interactive backdrop, lettering and controls with text.
+- Visitors can type their own lava, copy the current drawing as plain text and save a colored PNG. Shared links restore the text, palette, lamp and motion settings.
+- Desktop and compact layouts keep the lamp visible while editing. Standard links, saved settings and old bookmarks to `ambient.html` continue to work.
 
 ## Next observation
 
-Watch the fluid and background together on lower-powered phones. Chromium viewport tests cover layout and interactions. Sustained animation performance on physical devices still needs measurement.
+Test the onscreen keyboard and sustained animation on physical phones. Chromium viewport and touch checks cover layout and interactions but cannot measure heat, battery use or platform keyboard behavior.

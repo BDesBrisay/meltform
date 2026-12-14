@@ -2,7 +2,7 @@
 
 ## What it is
 
-MELTFORM is a browser-based lava lamp customizer and visualizer. Visitors can start from a preset, change the glass and base, tune the fluid, and stir it by dragging or tapping the preview. A moving field of ASCII characters follows the palette and reacts to the pointer. Visitors can hide the lamp to explore that field, return to their design on the same page, copy a link or save a wallpaper.
+MELTFORM is a single-page ASCII lava lamp studio. Visitors can mix glass, bases, palettes and fluids, then stir the lamp by dragging or tapping. Each moving drop can carry up to 16 printable ASCII characters of custom text. The interactive ASCII backdrop follows the palette and can fill the screen by itself. Copy ASCII captures a plain-text frame of either view. Save PNG preserves the color and glow.
 
 ## Direction
 
@@ -14,9 +14,11 @@ Visitors can use every control, share a design, and export a still image. The si
 
 ## Architecture
 
-`index.html` and `studio.css` provide the layout. `studio.js` validates settings, connects the controls, and handles saved and shared designs. `lamp.js` synchronizes two Canvas 2D layers, handles gestures and renders the thumbnails and wallpapers. `materials.js` defines glass profiles and hardware, `fluid.js` shades a scalar field of moving drops, and `atmosphere.js` animates the ASCII backdrop. Both layers share pause and palette state. The studio loads local fonts from `fonts/`.
+`index.html` and `studio.css` lay out native keyboard-accessible controls. `lettering.js` builds the large display lettering from printable characters. `studio.js` validates settings and handles interactions, local storage, design links and clipboard access.
 
-Settings live in local storage or a URL fragment. The shared `#view=ascii` fragment opens the field alone. The old `ambient.html` route redirects to this view. Use one renderer for previews and the full-size lamp so a part keeps its shape and color at every scale.
+`lamp.js` coordinates playback, gestures and export. `materials.js` traces the contours of the hardware and glass. `fluid.js` samples a moving field of drops at character positions to choose the liquid symbols and shading. `ascii.js` keeps the glyphs and colors together so the same drawing can be typeset on Canvas 2D or copied to the clipboard. `atmosphere.js` animates the separate background. JetBrains Mono is served locally.
+
+The `message` fragment parameter stores the optional lava text in shared links. The `#view=ascii` fragment opens the field alone. The old `ambient.html` route redirects to this view. Keep directional glyphs, letter spacing and brightness consistent between previews and the stage.
 
 ## Run it locally
 
@@ -34,6 +36,7 @@ _Generated from the flows by `builtwright check`. Edit the flows, not this secti
 
 ```
 home  Open MELTFORM
+├─ ascii  Copy a living ASCII drawing
 ├─ atmosphere  Play with the ASCII background
 ├─ customize  Build a custom lamp
 ├─ mobile  Use Lava Lab on a narrow screen
@@ -48,6 +51,16 @@ home  Open MELTFORM
 Visitors can open MELTFORM from the project’s main URL.
 
 - The MELTFORM page loads
+
+### `home/ascii`: Copy a living ASCII drawing
+
+Copy the visible lamp or ambient field as printable plain text and use a custom string as the fluid.
+
+_Starts from `home`._
+
+- The heading uses ASCII lettering and the copied frame contains a cap, sloping glass and a base
+- Typing changes the paused wax and appears in the copied drawing
+- The ASCII Field view copies its own character field
 
 ### `home/atmosphere`: Play with the ASCII background
 
@@ -98,6 +111,7 @@ The copied design link reconstructs the lamp and Save PNG exports the rendered s
 
 _Starts from `home`._
 
+- A short pattern can replace the fluid characters
 - A copied link restores the lamp with an empty saved design
 - Save PNG downloads an image of the preview
 

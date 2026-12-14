@@ -1,6 +1,6 @@
 // The original MELTFORM field, spread around the lamp in studio mode.
 // Each seed carries its own orbit, aspect ratio and response to pointer motion.
-import { glow } from "./materials.js";
+import { Grid } from "./ascii.js";
 
 const original = [
   [0.73, -0.08, 0.195, 0.26, 0.36, 1.4],
@@ -85,7 +85,7 @@ export class Atmosphere {
     this.unit = Math.min(this.width, this.height * 1.17);
     this.cw = mobile ? 8.3 : 10.2;
     this.ch = mobile ? 13.5 : 16.1;
-    ctx.font = "600 " + (mobile ? 12 : 14) + "px ui-monospace, Menlo, monospace";
+    ctx.font = "650 " + (mobile ? 12 : 14) + "px JetBrains, monospace";
     ctx.textBaseline = "middle";
   }
 
@@ -114,7 +114,7 @@ export class Atmosphere {
     const factor = mobile ? 1.42 : 1.07;
     ctx.fillStyle = "#090811";
     ctx.fillRect(0, 0, w, h);
-    glow(ctx, w * 0.53, h * 0.47, w * 0.62, h * 0.95, palette.liquid, 0.69);
+
     for (const b of blobs) {
       const { phase: p, speed } = b;
       const drag = Math.exp(-dt * 3.1);
@@ -128,7 +128,6 @@ export class Atmosphere {
       const ry = b.ry * s * (mobile ? 1.72 : 1.08) * (1 + Math.cos(t * 0.31 + p * 1.3) * 0.11);
       b.ix = 1 / rx;
       b.iy = 1 / ry;
-      glow(ctx, b.x, b.y, rx * 1.56, ry * 1.48, palette.dark, solo ? 0.43 : 0.235);
     }
     this.waves = this.waves.filter((wave) => t - wave.start < 2.2);
     for (const wave of this.waves) {
@@ -136,6 +135,7 @@ export class Atmosphere {
       wave.radius = s * (0.09 + age * 0.11);
       wave.power = wave.force * Math.exp(-age * 1.8);
     }
+    if (solo) this.grid = new Grid(Math.ceil(w / this.cw), Math.ceil(h / this.ch));
     for (let row = 0; row * this.ch < h; row++) {
       const y = (row + 0.5) * this.ch;
       const warp = Math.sin(y * 0.017 - t * 0.31) * s * 0.017;
@@ -171,9 +171,16 @@ export class Atmosphere {
         );
         const left = clamp(x / (0.51 * w), 0.1, 1);
         const center = Math.exp(-(((x / w - 0.5) * 5.4) ** 2));
-        const fade = solo ? 0.9 * left : (mobile ? 0.3 : 0.4) * (1 - 0.76 * center);
+        // Keep the densest lettering away from the navigation, title and presets.
+        const frame = clamp(Math.min(y / h, (h - y) / h) * 5.5, 0, 1);
+        const title = mobile ? 0 : Math.exp(-(((x / w - 0.14) * 4.75) ** 2 + ((y / h - 0.45) * 4.75) ** 2));
+        const fade = solo
+          ? 0.98 * left * frame
+          : (mobile ? 0.3 : 0.41) * (1 - 0.95 * center) * (0.16 + 0.84 * frame * frame) * (1 - 0.92 * title);
+        const ink = this.colors[Math.floor(color * 47)];
+        if (solo) this.grid.set(col, row, symbol, ink);
         ctx.globalAlpha = (0.25 + 0.75 * strength) * fade;
-        ctx.fillStyle = this.colors[Math.floor(color * 47)];
+        ctx.fillStyle = ink;
         ctx.fillText(symbol, x - this.cw * 0.45, y);
       }
     }

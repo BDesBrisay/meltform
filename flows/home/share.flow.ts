@@ -7,6 +7,12 @@ export default defineFlow({
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.getByRole("button", { name: "Alien Garden", exact: true }).click();
     await page.getByRole("slider", { name: "Speed" }).fill("95");
+    const message = page.getByRole("textbox", { name: "Lava text" });
+    await check("A short pattern can replace the fluid characters", async () => {
+      await expect(message).toBeVisible();
+      await message.fill("GLOW&+%#");
+      await expect(message).toHaveValue("GLOW&+%#");
+    });
     await page.getByRole("button", { name: "Copy design link" }).click();
     await expect(page.getByRole("status", { name: "Studio feedback" })).toHaveText("Link copied");
     const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -26,6 +32,7 @@ export default defineFlow({
         "true",
       );
       await expect(page.getByRole("slider", { name: "Speed" })).toHaveValue("95");
+      await expect(message).toHaveValue("GLOW&+%#");
     });
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Save PNG" }).click();

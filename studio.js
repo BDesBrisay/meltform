@@ -1,3 +1,4 @@
+import { lettering } from "./lettering.js";
 import { Lamp, preview } from "./lamp.js";
 
 const glass = {
@@ -19,7 +20,6 @@ const bases = {
 const palettes = {
   peach: {
     name: "Peach Haze",
-    liquid: "#280929",
     dark: "#761047",
     medium: "#fc2862",
     wax: "#ff7242",
@@ -28,7 +28,6 @@ const palettes = {
   },
   voltage: {
     name: "Ultraviolet",
-    liquid: "#1e0746",
     dark: "#5117a1",
     medium: "#a938ff",
     wax: "#f75dff",
@@ -37,7 +36,6 @@ const palettes = {
   },
   tide: {
     name: "Deep Tide",
-    liquid: "#05223c",
     dark: "#075388",
     medium: "#039eae",
     wax: "#28f6cc",
@@ -46,7 +44,6 @@ const palettes = {
   },
   citrus: {
     name: "Citrus",
-    liquid: "#321013",
     dark: "#9a3c11",
     medium: "#f27d18",
     wax: "#ffc448",
@@ -55,7 +52,6 @@ const palettes = {
   },
   acid: {
     name: "Acid Green",
-    liquid: "#0b2823",
     dark: "#1b6b41",
     medium: "#52ce3a",
     wax: "#bdf92d",
@@ -64,7 +60,6 @@ const palettes = {
   },
   ember: {
     name: "Infrared",
-    liquid: "#330629",
     dark: "#8a103b",
     medium: "#f41031",
     wax: "#ff5023",
@@ -73,7 +68,6 @@ const palettes = {
   },
   frost: {
     name: "Blue Ice",
-    liquid: "#051844",
     dark: "#154197",
     medium: "#2165ff",
     wax: "#55b9ff",
@@ -82,7 +76,6 @@ const palettes = {
   },
   noir: {
     name: "Silver Smoke",
-    liquid: "#151423",
     dark: "#484860",
     medium: "#8683a6",
     wax: "#d7cbde",
@@ -108,28 +101,18 @@ const presets = {
   "Solar Flare": ["rocket", "copper", "ember", "plasma", 130, 85],
   "Ghost Glass": ["orb", "ceramic", "frost", "chrome", 50, 60],
 };
-const icons = {
-  left: "M15 5l-7 7 7 7",
-  right: "M9 5l7 7-7 7",
-  play: "M6 4l13 8-13 8Z",
-  pause: "M8 5v14M16 5v14",
-  share:
-    "M8 10l8-5M8 14l8 5M5 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M18 1a3 3 0 1 0 0 6 3 3 0 1 0 0-6M18 17a3 3 0 1 0 0 6 3 3 0 1 0 0-6",
-  download: "M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
-  reset: "M4 4v6h6M4.3 9A8.4 8.4 0 1 1 4 15",
-  dice: "M10 2 3 5Q1 6 2 9l4 11q1 2 4 1l10-4q2-1 1-4L17 3Q16 1 14 1.5ZM7 8h.2m4.4 3.4h.2M16 15h.2",
-  expand: "M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5",
-  shrink: "M8 3v6H2m20 0h-6V3m0 18v-6h6M2 15h6v6",
-  stir: "M2 13c0 4 4 7 10 7s10-3 10-7-4-6-9-6-8 2-8 5 3 4 6 4 6-1 6-3-3-3-5-2",
-};
 const element = (id) => document.getElementById(id);
 const fields = ["glass", "base", "palette", "fluid", "speed", "density"];
 const groups = { glass, base: bases, palette: palettes, fluid: fluids };
 const storageKey = "meltform-lava-lab-v1";
-const stateFor = (preset) => Object.fromEntries(fields.map((key, i) => [key, preset[i]]));
+const stateFor = (preset) => ({
+  ...Object.fromEntries(fields.map((key, i) => [key, preset[i]])),
+  message: "",
+});
 const defaultState = stateFor(presets.Afterglow);
 const names = Object.keys(presets);
-const activeDesign = () => names.find((name) => fields.every((key, i) => state[key] === presets[name][i]));
+const activeDesign = () =>
+  state.message ? undefined : names.find((name) => fields.every((key, i) => state[key] === presets[name][i]));
 const config = (design) => ({ ...design, palette: palettes[design.palette] });
 
 function normalize(input = {}) {
@@ -146,6 +129,7 @@ function normalize(input = {}) {
       result[key] = Math.max(min, Math.min(max, Math.round(value / 5) * 5));
     }
   }
+  if (typeof input.message === "string") result.message = input.message.replace(/[^ -~]/g, "").slice(0, 16);
   return result;
 }
 
@@ -163,25 +147,19 @@ function loadState() {
   }
 }
 
-function icon(button, name) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(svg.namespaceURI, "path");
-  path.setAttribute("d", icons[name]);
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", name === "pause" ? 3 : 1.7);
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  path.setAttribute("fill", name === "play" ? "currentColor" : "none");
-  svg.append(path);
-  button.querySelector("svg")?.remove();
-  button.prepend(svg);
+function transportLabel(button, symbol, name) {
+  const icon = document.createElement("span");
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = symbol;
+  const text = document.createElement("span");
+  text.textContent = name;
+  button.replaceChildren(icon, text);
 }
 
-document.querySelectorAll("[data-icon]").forEach((button) => icon(button, button.dataset.icon));
-document.querySelector(".brand").innerHTML =
-  '<svg viewBox="0 0 32 40" aria-hidden="true" fill="currentColor"><path d="M19 1C11 6 11 14 5 19-5 29 5 42 17 37 27 33 18 24 24 17 31 8 26-3 19 1ZM10 23C14 19 20 22 17 27 13 34 4 30 10 23Z" fill-rule="evenodd"/><circle cx="27" cy="29" r="4"/></svg>';
+lettering(document.querySelector("#ambient h1"), "LET IT flow.");
+transportLabel(element("focus-mode"), "+", "Fullscreen");
+transportLabel(element("stir"), "~", "Stir");
+
 const scene = element("scene");
 const lamp = new Lamp(element("lamp"), element("sky"));
 let state = loadState();
@@ -210,6 +188,13 @@ function miniature(group) {
 }
 
 function colorChip(chip, p) {
+  if (!chip.childElementCount) {
+    for (const row of ["+##+", "@@@@", "%%%%", "=++="]) {
+      const line = document.createElement("span");
+      line.textContent = row;
+      chip.append(line);
+    }
+  }
   chip.style.setProperty("--light", p.hot);
   chip.style.setProperty("--wax", p.wax);
   chip.style.setProperty("--mid", p.medium);
@@ -243,11 +228,12 @@ for (const [group, options] of Object.entries(groups)) {
     element(group + "-options").append(item);
   }
 }
+
 for (const [name, settings] of Object.entries(presets)) {
   const item = option("preset", name, name);
   const thumb = miniature("preset");
   const preset = config(stateFor(settings));
-  item.style.setProperty("--mist", preset.palette.dark + "c4");
+  item.style.setProperty("--tint", preset.palette.hot);
   preview(thumb, "preset", preset);
   item.append(thumb, name);
   item.addEventListener("click", () => choose(name));
@@ -301,12 +287,15 @@ function renderControls() {
   const preset = activeDesign();
   const label = preset ?? "Custom blend";
   const palette = palettes[state.palette];
-  element("lamp-name").textContent = label;
-  element("lamp-name").classList.toggle("long", label.length > 10);
+  lettering(element("lamp-name"), label);
+
   element("position").textContent = preset
     ? String(names.indexOf(preset) + 1).padStart(2, "0") + " / " + String(names.length).padStart(2, "0")
     : "CUSTOM";
   document.documentElement.style.setProperty("--accent", palette.hot);
+  document.documentElement.style.setProperty("--wax", palette.wax);
+  document.documentElement.style.setProperty("--medium", palette.medium);
+  document.documentElement.style.setProperty("--dark", palette.dark);
   for (const [group, options] of Object.entries(groups)) {
     element(group + "-name").textContent = group === "palette" ? palette.name : options[state[group]];
   }
@@ -320,9 +309,15 @@ function renderControls() {
   for (const key of ["speed", "density"]) {
     const input = element(key);
     input.value = state[key];
-    input.style.setProperty("--value", ((input.value - input.min) / (input.max - input.min)) * 100 + "%");
+    const ratio = (input.value - input.min) / (input.max - input.min);
+    const count = Math.round(ratio * 15);
+    const filled = document.createElement("b");
+    filled.textContent = "=".repeat(count) + "O";
+    element(key + "-bar").replaceChildren(filled, "-".repeat(15 - count));
     element(key + "-value").value = state[key] + "%";
   }
+  if (element("message").value !== state.message) element("message").value = state.message;
+  element("erase").hidden = !state.message;
   element("cycle-name").textContent = palette.name;
   colorChip(element("cycle").querySelector(".sample"), palette);
   lamp.configure(config(state));
@@ -361,7 +356,7 @@ function setPaused(value) {
   button.setAttribute("aria-pressed", String(value));
   button.title = value ? "Resume" : "Pause";
   button.setAttribute("aria-label", button.title);
-  icon(button, value ? "play" : "pause");
+  transportLabel(button, value ? ">" : "||", button.title);
   lamp.setPaused(value);
 }
 
@@ -380,7 +375,7 @@ function syncFullscreen() {
   button.setAttribute("aria-pressed", String(active));
   button.title = active ? "Exit fullscreen" : "Fullscreen";
   button.setAttribute("aria-label", button.title);
-  icon(button, active ? "shrink" : "expand");
+  transportLabel(button, active ? "-" : "+", button.title);
   revealTools();
   lamp.resize();
 }
@@ -421,6 +416,15 @@ element("stir").onclick = () => lamp.stir();
 element("pause").onclick = () => setPaused(!paused);
 element("focus-mode").onclick = toggleFullscreen;
 element("reset").onclick = () => update(defaultState);
+element("message").oninput = (event) => {
+  const input = event.target.value;
+  update({ message: input });
+  if (input !== state.message) announce("Use ASCII letters, numbers or symbols");
+};
+element("erase").onclick = () => {
+  update({ message: "" });
+  element("message").focus();
+};
 element("shuffle").onclick = () => {
   const shuffled = {};
   for (const [key, options] of Object.entries(groups)) {
@@ -437,9 +441,32 @@ for (const key of ["speed", "density"]) {
   element(key).oninput = (event) => update({ [key]: event.target.value });
 }
 
+element("copy").onclick = async () => {
+  const frame = lamp.text();
+  try {
+    await navigator.clipboard.writeText(frame);
+    announce("ASCII copied");
+  } catch {
+    const dialog = document.createElement("dialog");
+    const content = document.createElement("textarea");
+    content.readOnly = true;
+    content.value = frame;
+    content.wrap = "off";
+    content.setAttribute("aria-label", "ASCII text");
+    const done = document.createElement("button");
+    done.textContent = "Close";
+    done.onclick = () => dialog.close();
+    dialog.onclose = () => dialog.remove();
+    dialog.append(content, done);
+    document.body.append(dialog);
+    dialog.showModal();
+    content.select();
+  }
+};
 element("share").onclick = async () => {
   const link = new URL(location.href);
   const query = new URLSearchParams(state);
+  if (!state.message) query.delete("message");
   if (solo) query.set("view", "ascii");
   link.hash = query.toString();
   try {
@@ -490,3 +517,17 @@ window.addEventListener("hashchange", () => {
 renderControls();
 view(solo, false);
 setPaused(paused);
+
+// Display the complete scene with a monospace fallback while the font loads.
+// Repaint static previews and a paused lamp once their final metrics are ready.
+document.fonts
+  .load("800 12px JetBrains")
+  .then(() => {
+    for (const { item, group, value } of buttons) {
+      if (group === "preset") preview(item.querySelector("canvas"), group, config(stateFor(presets[value])));
+    }
+    lastPalette = null;
+    renderControls();
+    lamp.resize();
+  })
+  .catch(() => {});
