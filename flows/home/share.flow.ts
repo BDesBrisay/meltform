@@ -16,9 +16,15 @@ export default defineFlow({
     await check("A copied link restores the lamp with an empty saved design", async () => {
       await expect(page.getByRole("heading", { name: "Custom blend" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Hourglass" })).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("button", { name: "Ion", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("button", { name: "Ion", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       await expect(page.getByRole("button", { name: "Acid Green" })).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByLabel("Fluid", { exact: true })).toHaveValue("spores");
+      await expect(page.getByRole("button", { name: "Alien spores", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       await expect(page.getByRole("slider", { name: "Speed" })).toHaveValue("95");
     });
     const download = page.waitForEvent("download");

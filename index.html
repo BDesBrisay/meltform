@@ -1,84 +1,148 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#110f14">
-  <meta name="description" content="Build a digital lava lamp. Mix glass, bases, palettes and impossible fluids, then stir the glow.">
-  <title>MELTFORM · Lava Lab</title>
-  <link rel="stylesheet" href="studio.css">
-  <script type="module" src="studio.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <a class="wordmark" href="./" aria-label="Meltform Lava Lab home"><span class="brand-icon" aria-hidden="true">∿</span> MELTFORM <span class="edition">Lava lab</span></a>
-    <a class="archive-link" href="ambient.html">Original ASCII <span aria-hidden="true">↗</span></a>
-  </header>
-  <main class="workspace">
-    <div class="intro">
-      <div>
-        <h1>Make it <em>flow.</em></h1>
-        <p>Build a lava lamp. Give it a little disturbance.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090811" />
+    <meta
+      name="description"
+      content="Sculpt a glowing lava lamp over an interactive sea of ASCII. Mix glass, bases, colors and fluids, stir the wax and share your design."
+    />
+    <title>MELTFORM · Lava Lab</title>
+    <link
+      rel="preload"
+      href="fonts/instrument-serif-latin-400-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="studio.css" />
+    <script type="module" src="studio.js"></script>
+  </head>
+  <body>
+    <main id="scene">
+      <canvas id="sky" aria-label="Interactive ASCII background"></canvas>
+      <header>
+        <a class="wordmark" href="./" aria-label="Meltform home"
+          ><span class="brand" aria-hidden="true"></span>Meltform</a
+        >
+        <div class="mode-switch" role="group" aria-label="View">
+          <button id="studio-mode" type="button" aria-pressed="true">Lava Lab</button>
+          <button id="ascii-mode" type="button" aria-label="Original ASCII" aria-pressed="false">
+            ASCII
+          </button>
+        </div>
+        <div class="actions">
+          <button
+            class="round"
+            id="save"
+            type="button"
+            data-icon="download"
+            aria-label="Save PNG"
+            title="Save PNG"
+          ></button>
+          <button class="primary" id="share" type="button" data-icon="share" aria-label="Copy design link">
+            <span>Share</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="identity" aria-label="Current design">
+          <div class="stepper">
+            <button type="button" data-icon="left" id="prev" aria-label="Previous preset"></button>
+            <span id="position">01 / 08</span>
+            <button type="button" data-icon="right" id="next" aria-label="Next preset"></button>
+          </div>
+          <h1 id="lamp-name" aria-live="polite">Afterglow</h1>
+          <button type="button" class="ghost" id="shuffle" data-icon="dice">Surprise me</button>
+        </section>
+
+        <section class="visualizer" aria-label="Lamp visualizer">
+          <canvas id="lamp" aria-label="Animated interactive lava lamp"></canvas>
+          <div class="playback">
+            <button
+              type="button"
+              data-icon="pause"
+              id="pause"
+              aria-label="Pause"
+              title="Pause"
+              aria-pressed="false"
+            ></button>
+            <button type="button" data-icon="stir" id="stir" title="Drag the lamp or press Space to stir">
+              Stir
+            </button>
+            <button
+              type="button"
+              data-icon="expand"
+              id="focus-mode"
+              title="Fullscreen"
+              aria-label="Fullscreen"
+              aria-pressed="false"
+            ></button>
+          </div>
+        </section>
+
+        <section class="controls" aria-labelledby="controls-title">
+          <div class="control-head">
+            <h2 id="controls-title">Customize</h2>
+            <button type="button" id="reset" data-icon="reset">Reset</button>
+          </div>
+          <div id="categories" role="group" aria-label="Edit lamp"></div>
+          <div class="group" id="glass-group">
+            <div class="group-title">
+              <h3>Glass</h3>
+              <span id="glass-name"></span>
+            </div>
+            <div class="part-grid" id="glass-options" role="group" aria-label="Glass"></div>
+          </div>
+          <div class="group" id="base-group">
+            <div class="group-title">
+              <h3>Base</h3>
+              <span id="base-name"></span>
+            </div>
+            <div class="part-grid" id="base-options" role="group" aria-label="Base"></div>
+          </div>
+          <div class="group" id="palette-group">
+            <div class="group-title">
+              <h3>Palette</h3>
+              <span id="palette-name"></span>
+            </div>
+            <div class="part-grid" id="palette-options" role="group" aria-label="Palette"></div>
+          </div>
+          <div class="group" id="fluid-group">
+            <div class="group-title">
+              <h3>Fluid</h3>
+              <span id="fluid-name"></span>
+            </div>
+            <div class="part-grid" id="fluid-options" role="group" aria-label="Fluid"></div>
+          </div>
+          <div class="group sliders" id="motion-group">
+            <div>
+              <label for="speed">Speed</label><output for="speed" id="speed-value">100%</output>
+              <input id="speed" type="range" min="25" max="200" step="5" value="100" />
+            </div>
+            <div>
+              <label for="density">Density</label><output for="density" id="density-value">60%</output>
+              <input id="density" type="range" min="20" max="100" step="5" value="60" />
+            </div>
+          </div>
+        </section>
       </div>
-      <button type="button" class="shuffle-button" id="shuffle"><span aria-hidden="true">✦</span> Surprise me</button>
-    </div>
-    <div class="workbench">
-      <section class="stage" id="stage" aria-label="Lamp visualizer">
-        <canvas id="lamp" aria-label="Animated interactive lava lamp"></canvas>
-        <div class="stage-head">
-          <div class="stage-name">
-            <span class="live-indicator" id="motion-status">Live preview</span>
-            <h2 id="lamp-name">Afterglow</h2>
-          </div>
-          <button type="button" class="stage-button" id="focus-mode" aria-pressed="false"><span aria-hidden="true">⛶</span> <span id="focus-label">Fullscreen</span></button>
-        </div>
-        <div class="stage-foot">
-          <p><span aria-hidden="true">✧</span> Drag to stir</p>
-          <div class="stage-tools">
-            <button type="button" class="stage-button" id="stir"><span aria-hidden="true">∿</span> Stir</button>
-            <button type="button" class="stage-button" id="pause" aria-pressed="false"><span class="pause-icon" aria-hidden="true">Ⅱ</span> <span id="pause-label">Pause</span></button>
-          </div>
+      <section class="collection" aria-label="Preset collection">
+        <div id="preset-options"></div>
+      </section>
+      <section id="ambient" hidden>
+        <h1>LET IT <em>flow.</em></h1>
+        <p>Move your cursor. Drag your fingers. Leave a little trace.</p>
+        <div class="ambient-tools">
+          <button type="button" id="burst" class="primary" data-icon="stir">Disturb the peace</button>
+          <button type="button" id="cycle" class="ghost">
+            <span class="sample"></span><span id="cycle-name"></span>
+          </button>
         </div>
       </section>
-      <section class="presets" aria-labelledby="presets-title">
-        <div class="presets-head">
-          <h2 id="presets-title">Preset collection</h2>
-          <a class="preview-link" href="#stage">See lamp ↑</a>
-        </div>
-        <div class="preset-grid" id="preset-options"></div>
-      </section>
-      <section class="controls" aria-labelledby="controls-title">
-        <div class="control-head">
-          <h2 id="controls-title">Customize</h2>
-          <button type="button" class="text-button" id="reset">Reset</button>
-        </div>
-        <fieldset>
-          <legend>Glass</legend>
-          <div class="part-grid" id="glass-options"></div>
-        </fieldset>
-        <fieldset>
-          <legend>Base</legend>
-          <div class="part-grid base-grid" id="base-options"></div>
-        </fieldset>
-        <fieldset>
-          <legend>Palette <span class="palette-name" id="palette-name"></span></legend>
-          <div class="palette-grid" id="palette-options"></div>
-        </fieldset>
-        <div class="fluid-row">
-          <label for="fluid">Fluid</label>
-          <select id="fluid"></select>
-        </div>
-        <div class="sliders">
-          <div><label for="speed">Speed</label><output id="speed-value" for="speed">100%</output><input id="speed" type="range" min="25" max="200" step="5" value="100"></div>
-          <div><label for="density">Density</label><output id="density-value" for="density">60%</output><input id="density" type="range" min="20" max="100" step="5" value="60"></div>
-        </div>
-        <div class="control-actions">
-          <button type="button" class="share-button" id="share">Copy design link <span aria-hidden="true">↗</span></button>
-          <button type="button" class="text-button" id="save">Save PNG</button>
-        </div>
-        <p class="sr-only" id="feedback" role="status" aria-label="Studio feedback"></p>
-      </section>
-    </div>
-  </main>
-</body>
+      <p id="feedback" role="status" aria-label="Studio feedback"></p>
+    </main>
+  </body>
 </html>

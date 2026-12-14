@@ -1,8 +1,14 @@
 # MELTFORM Lava Lab
 
-Build a lava lamp by mixing six glass shapes, six bases, eight palettes, and six fluids. Choose a preset, drag through the lamp to stir it, or open the preview fullscreen. Copy a design link or save the preview as a PNG.
+[Open Lava Lab](https://bdesbrisay.github.io/meltform/) and pick a lamp from the shelf. Mix six glass shapes, six bases, eight palettes and six fluids. The moving ASCII field behind the lamp takes on its colors.
 
-- [Open Lava Lab](https://bdesbrisay.github.io/meltform/)
-- [Open the original ASCII lamp](https://bdesbrisay.github.io/meltform/ambient.html)
+- Drag through the lamp or choose Stir to disturb the fluid. Move across the background to bend the letters.
+- Use the arrows to browse eight presets, or try Surprise me for a different combination.
+- Switch to [ASCII](https://bdesbrisay.github.io/meltform/#view=ascii) to play with the background alone. Both views support fullscreen, pause, share links and PNG wallpapers.
+- Press Space to stir or M to change the palette when focus is outside a control. Reduced motion starts both animations paused.
 
-The app is static and needs no runtime packages or external asset requests. To preview it locally, run `npm run dev` with Python 3 available and open http://127.0.0.1:49317. To run the browser flows, use `npm ci`, `npx playwright install chromium`, and `npm test`.
+## Local development
+
+With Python 3 available, run `npm run dev` and open http://127.0.0.1:49317. Run `npm ci`, `npx playwright install chromium` and `npx builtwright run --all` to verify the browser flows.
+
+The static app uses Canvas 2D and native browser modules. It makes no external asset requests. The bundled DM Sans and Instrument Serif files come from Fontsource. See [DM Sans](fonts/dm-sans-LICENSE.txt) and [Instrument Serif](fonts/instrument-serif-LICENSE.txt) for the font licenses.
