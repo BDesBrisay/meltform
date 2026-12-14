@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0717">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23140a24'/%3E%3Cpath d='M11 36c10-25 22 16 42-10' fill='none' stroke='%23ffd4b0' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Meltform is an interactive atmosphere made from living, flowing ASCII characters. Move your mouse or drag your finger to change the flow.">
+<title>Meltform — Let it flow.</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0717;--cream:#fff6ea;--muted:#b9acba;--highlight:#ffcba9;--line:rgba(255,238,226,.2)}
+*{box-sizing:border-box}
+html{background:var(--bg);min-height:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--cream);font-family:Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #ffdaa9;outline-offset:5px}
+::selection{background:#ea7ca6;color:#180d20}
+.atmosphere{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 76% 47%,#27122d 0%,#10091e 49%,#0b0717 83%);overflow:hidden;pointer-events:none;transition:background 1s ease}
+.atmosphere canvas{position:absolute;display:block;width:100%;height:100%;inset:0}
+#glow{transform:scale(1.035);opacity:.9;filter:blur(clamp(24px,4vw,70px)) saturate(1.65)}
+#lava{opacity:.99}
+.atmosphere:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,19,.82) 0%,rgba(8,6,19,.5) 24%,rgba(8,6,19,.13) 49%,rgba(8,6,19,0) 75%),linear-gradient(0deg,rgba(8,6,17,.49),transparent 21%,transparent 75%,rgba(8,6,17,.3));pointer-events:none}
+.texture{position:fixed;inset:0;z-index:5;opacity:.12;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.93' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");background-size:160px 160px;mix-blend-mode:screen}
+#surface{position:fixed;inset:0;z-index:1;cursor:crosshair;touch-action:none}
+.layout{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;padding:0 clamp(24px,5.8vw,104px);pointer-events:none;isolation:isolate}
+.layout button,.layout a{pointer-events:auto}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:clamp(25px,3.2vw,49px)}
+.logo{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none;white-space:nowrap}
+.logo-symbol{width:38px;height:38px;border:1px solid rgba(255,250,239,.83);border-radius:50%;display:grid;place-items:center;font:bold 28px/.6 Georgia,serif;transform:rotate(-25deg);background:rgba(255,250,240,.06);box-shadow:0 0 30px rgba(255,186,174,.08);transition:transform .3s ease,background .3s ease}
+.logo:hover .logo-symbol{transform:rotate(15deg);background:rgba(255,250,240,.12)}
+.logo-name{font-weight:800;font-size:23px;letter-spacing:-.075em}
+.logo-name sup{font:600 9px/1 Arial,sans-serif;letter-spacing:0;vertical-align:top;margin:1px 0 0 3px;display:inline-block}
+.header-right{display:flex;align-items:center;gap:clamp(16px,3vw,50px)}
+.live{display:flex;align-items:center;gap:11px;white-space:nowrap;color:rgba(255,245,234,.58);font:600 10px/1.1 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.13em;text-transform:uppercase;text-shadow:0 2px 12px #080512}
+.live span{width:6px;height:6px;border-radius:50%;background:#ffad90;box-shadow:0 0 17px 3px rgba(255,129,146,.7);animation:heartbeat 2.8s ease-in-out infinite}
+@keyframes heartbeat{50%{opacity:.35;transform:scale(.67)}}
+.mood{display:flex;align-items:center;gap:15px;border:1px solid rgba(255,242,230,.36);border-radius:100px;padding:13px 15px 13px 18px;background:rgba(15,9,28,.7);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);transition:background .25s,border-color .25s,transform .25s}
+.mood:hover{border-color:rgba(255,242,230,.72);background:rgba(255,242,230,.1);transform:translateY(-2px)}
+.mood-label{font:600 10px/1.2 "SFMono-Regular",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f9e9e0}
+.mood-index{font:500 10px/1 "SFMono-Regular",Consolas,monospace;letter-spacing:.1em;color:#b3a3ba}
+.mood-arrow{display:block;font:normal 19px/1 Georgia,serif;transform:rotate(45deg);margin-left:1px;transition:transform .3s ease}
+.mood:hover .mood-arrow{transform:rotate(135deg)}
+main{width:100%;flex:1;display:flex;align-items:center;padding:clamp(74px,10vh,140px) 0 clamp(80px,10vh,145px)}
+.hero{position:relative;width:100%;max-width:910px}
+.eyebrow{display:flex;align-items:center;gap:15px;margin-bottom:clamp(28px,3.3vw,52px);font:600 11px/1.4 "SFMono-Regular",Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#f5c6b7}
+.eyebrow:before{content:"";width:31px;height:1px;background:#e7a8a5;box-shadow:0 0 13px #e7a8a5}
+h1{margin:0;font-weight:700;font-size:clamp(86px,10.9vw,170px);letter-spacing:-.098em;line-height:.81;max-width:100%;text-shadow:0 8px 65px rgba(8,5,17,.42)}
+h1 .line{display:block;white-space:nowrap}
+h1 .liquid{display:block;margin:.12em 0 0 .015em;font:italic 400 1.13em/.88 Georgia,"Times New Roman",serif;letter-spacing:-.105em;color:var(--highlight);text-shadow:0 0 65px rgba(252,126,141,.26);transition:color 1s}
+.intro-row{display:flex;align-items:center;gap:clamp(28px,4vw,74px);margin-top:clamp(45px,5.2vw,79px)}
+.intro{max-width:338px;margin:0;color:rgba(255,246,238,.82);font-size:clamp(15px,1.12vw,18px);font-weight:400;line-height:1.7;letter-spacing:-.013em;text-shadow:0 2px 18px rgba(8,5,17,.75)}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;justify-content:space-between;gap:25px;background:#fff3e7;color:#231427;border:1px solid #fff3e7;border-radius:100px;padding:11px 11px 11px 23px;font-size:13px;font-weight:750;letter-spacing:-.01em;box-shadow:0 10px 42px rgba(11,5,20,.25),0 0 35px rgba(251,180,148,.11);transition:transform .23s,box-shadow .23s,background .23s}
+.cta:hover{background:#fff;transform:translateY(-3px);box-shadow:0 17px 50px rgba(11,5,20,.3),0 0 38px rgba(251,180,148,.25)}
+.cta:active{transform:translateY(0) scale(.985)}
+.cta-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#25152b;color:#fff5e9;font:400 22px/1 Georgia,serif;transition:transform .25s}
+.cta:hover .cta-icon{transform:rotate(45deg)}
+.site-footer{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding:23px 0 clamp(27px,3vw,46px);font:600 10px/1.7 "SFMono-Regular",Consolas,monospace;letter-spacing:.145em;text-transform:uppercase;color:rgba(255,244,233,.6)}
+.gesture{display:flex;align-items:center;gap:13px;max-width:310px}
+.gesture-icon{width:31px;height:31px;border:1px solid rgba(255,236,226,.4);border-radius:50%;display:grid;place-items:center;flex:0 0 auto;position:relative}
+.gesture-icon:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffd5b8;box-shadow:0 0 14px 4px rgba(255,133,154,.56);animation:orbit 3.8s ease-in-out infinite}
+@keyframes orbit{0%,100%{transform:translate(-7px,-5px)}50%{transform:translate(7px,5px)}}
+.site-footer:before{content:"";pointer-events:none;position:absolute;inset:-37px 0 0;z-index:-1;background:linear-gradient(0deg,rgba(8,5,16,.52),rgba(8,5,16,0))}
+.footer-center{color:rgba(255,244,233,.52)}
+body.is-paused .live span,body.is-paused .gesture-icon:before{animation-play-state:paused}
+.footer-actions{display:flex;align-items:center;gap:24px}
+.pause{color:rgba(255,244,233,.65);font:inherit;letter-spacing:inherit;text-transform:uppercase;border:0;background:transparent;padding:4px 0;transition:color .2s}
+.pause:hover{color:#fff3e7}
+#cursor{position:fixed;z-index:6;left:0;top:0;width:44px;height:44px;border:1px solid rgba(255,234,218,.67);border-radius:50%;transform:translate3d(-100px,-100px,0);pointer-events:none;opacity:0;box-shadow:0 0 20px rgba(255,129,162,.15),inset 0 0 14px rgba(255,195,151,.12);transition:opacity .25s}
+#cursor:after{content:"+";display:grid;place-items:center;position:absolute;inset:0;font:16px/1 "SFMono-Regular",monospace;color:#ffe3cb;opacity:.8}
+body.pointer-active #cursor{opacity:1}
+@media(min-width:1700px){.layout{max-width:1920px;margin:0 auto}}
+@media(max-width:1150px){.live{display:none}h1{font-size:clamp(83px,11.7vw,135px)}.intro-row{gap:30px}}
+@media(max-width:740px){.layout{padding:0 27px}.site-header{padding-top:26px}.logo-symbol{width:35px;height:35px}.logo-name{font-size:21px}.mood{gap:9px;padding:12px}.mood-label{font-size:9px}.mood-index{display:none}.mood-arrow{font-size:16px}main{padding:90px 0 90px;align-items:center}.hero{max-width:100%}.eyebrow{font-size:9px;letter-spacing:.13em;margin-bottom:31px;gap:11px}.eyebrow:before{width:22px}h1{font-size:clamp(75px,15vw,115px);letter-spacing:-.09em;line-height:.87}h1 .liquid{font-size:1.1em;margin-top:.16em}.intro-row{margin-top:43px;flex-direction:column;align-items:flex-start;gap:27px}.intro{font-size:15px;max-width:305px}.cta{font-size:12px;padding:9px 9px 9px 18px;gap:18px}.cta-icon{width:32px;height:32px}.site-footer{padding:19px 0 25px;font-size:9px;gap:12px}.footer-center{display:none}.footer-actions{gap:8px}.atmosphere:after{background:linear-gradient(90deg,rgba(8,6,19,.75),rgba(8,6,19,.37) 60%,rgba(8,6,19,.12) 100%),linear-gradient(0deg,rgba(8,6,17,.54),transparent 30%,transparent 76%,rgba(8,6,17,.19))}}
+@media(max-width:395px){.layout{padding:0 22px}.mood-label{display:none}.mood{width:40px;height:40px;justify-content:center;padding:0}.mood-arrow{font-size:22px}.hero h1{font-size:clamp(69px,16.4vw,82px)}.eyebrow{font-size:9px}.intro{max-width:285px}.site-footer{font-size:8px}.gesture{gap:9px}.pause{font-size:8px}}
+@media(max-height:850px) and (min-width:741px){main{padding:35px 0}.eyebrow{margin-bottom:26px}.intro-row{margin-top:40px}h1{font-size:clamp(79px,9.5vw,132px)}}
+@media(max-height:690px) and (min-width:741px){main{padding:55px 0}.eyebrow{margin-bottom:23px}h1{font-size:clamp(77px,9vw,118px)}.intro-row{margin-top:40px}}
+@media(max-width:740px) and (max-height:755px){main{padding:42px 0 35px}.eyebrow{margin-bottom:22px}.intro-row{margin-top:28px;gap:18px}.intro{line-height:1.55}.site-footer{padding:13px 0 16px}}
+@media(hover:none){#cursor{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true"><canvas id="glow"></canvas><canvas id="lava"></canvas></div>
+<div id="surface" aria-hidden="true"></div>
+<div class="texture" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+<div class="layout">
+<header class="site-header">
+  <a class="logo" href="#home" aria-label="Meltform, back to beginning"><span class="logo-symbol" aria-hidden="true">~</span><span class="logo-name">meltform<sup>®</sup></span></a>
+  <div class="header-right"><div class="live"><span></span>LIVE / NEVER REPEATING</div><button type="button" class="mood" id="mood" aria-label="Change color palette"><span class="mood-label" id="mood-name">AFTERGLOW</span><span class="mood-index" id="mood-index">01 / 04</span><span class="mood-arrow" aria-hidden="true">↗</span></button></div>
+</header>
+<main id="home">
+<section class="hero" aria-labelledby="headline">
+  <div class="eyebrow">AN EXERCISE IN LETTING GO</div>
+  <h1 id="headline"><span class="line">LET IT</span><span class="liquid">flow.</span></h1>
+  <div class="intro-row"><p class="intro">An endlessly shifting atmosphere made of nothing but letters. Move your cursor. Drag your fingers. Leave a little trace.</p><button class="cta" id="stir" type="button">Disturb the peace <span class="cta-icon" aria-hidden="true">↗</span></button></div>
+</section>
+</main>
+<footer class="site-footer"><div class="gesture"><span class="gesture-icon" aria-hidden="true"></span><span id="gesture-label">MOVE TO DISTURB<br>DRAG TO MAKE WAVES</span></div><div class="footer-center">NO TWO MOMENTS THE SAME</div><div class="footer-actions"><button class="pause" id="pause" type="button" aria-pressed="false">PAUSE MOTION <span aria-hidden="true">Ⅱ</span></button></div></footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('lava'), ctx=canvas.getContext('2d',{alpha:true});
+const glow=$('glow'), gc=glow.getContext('2d',{alpha:true});
+const layer=$('surface'), atmosphere=document.querySelector('.atmosphere');
+const cursor=$('cursor');
+const colorsets=[
+ {name:'AFTERGLOW',bg:'#0b0717',fog:'#2c1536',accent:'#ffd0b0',colors:['#773166','#c54283','#f76b91','#ff9979','#ffd085','#fff0c1']},
+ {name:'ULTRAVIOLET',bg:'#0b0923',fog:'#1d1e56',accent:'#e8d2ff',colors:['#473e9e','#7952c6','#ad78f0','#d0a0ff','#f2c1f7','#fff0fa']},
+ {name:'TIDAL',bg:'#061821',fog:'#06444d',accent:'#b3ffe8',colors:['#115a77','#198e9d','#2fbbba','#6ae2cf','#b2f3c6','#f2ffe0']},
+ {name:'SOLAR',bg:'#1b0912',fog:'#58252e',accent:'#ffdfb3',colors:['#87314c','#d9504e','#ff824a','#ffad46','#ffdc72','#fff2c2']}
+];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const glyphs=['.', '.', ':',';', '+','*','x','X','#','%','@'];
+const seeds=[
+ [.73,-.08,.195,.26,.36,1.4], [.84,.15,.20,.29,.32,3.8], [.70,.34,.205,.265,.34,6.2],
+ [.87,.44,.225,.29,.36,2.7],[.73,.62,.215,.30,.28,4.9],[.97,.75,.22,.31,.31,.8],
+ [.55,.85,.17,.25,.4,5.1],[.82,.98,.22,.27,.30,1.9],[.39,.53,.145,.22,.4,3.4],
+ [.94,1.15,.18,.30,.33,5.9],[.61,.06,.13,.22,.32,2.1]
+];
+const blobs=seeds.map(([ax,ay,rx,ry,speed,phase],i)=>({ax,ay,rx,ry,speed,phase,i,x:0,y:0,dx:0,dy:0,vx:0,vy:0,rX:1,rY:1}));
+let W=1,H=1,S=1,dpr=1,cols=1,rows=1,cw=10,ch=15,fontSize=13,t=0,prev=0,lastDraw=0,theme=0,lut=[],noise=[],paused=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,burst=[],trails=[],draws=0,paintMs=0;
+let mouse={x:-1000,y:-1000,px:0,py:0,active:false,down:false,energy:0,kind:'mouse',lastTrail:0};
+let cursorX=-100,cursorY=-100;
+const set=(i)=>{
+ theme=(i+colorsets.length)%colorsets.length;
+ const p=colorsets[theme]; document.querySelector('meta[name="theme-color"]').content=p.bg;document.documentElement.style.setProperty('--bg',p.bg);document.documentElement.style.setProperty('--highlight',p.accent);
+ $('mood-name').textContent=p.name;$('mood-index').textContent=`0${theme+1} / 04`; $('mood').setAttribute('aria-label',`Palette ${p.name}. Change colors`);
+ atmosphere.style.background=`radial-gradient(ellipse at 76% 46%,${p.fog} 0%,${p.bg} 75%)`;
+ const stops=p.colors.map(hexRgb);lut=[];
+ for(let i=0;i<64;i++){
+  const v=i/63*(stops.length-1),j=Math.min(stops.length-2,Math.floor(v)),f=v-j;
+  const rgb=stops[j].map((v,k)=>Math.round(lerp(v,stops[j+1][k],f)));
+  lut[i]=Array.from({length:8},(_,a)=>`rgba(${rgb.join(',')},${(.29+a*.1).toFixed(3)})`);
+ }
+};
+function resize(){
+ W=innerWidth;H=innerHeight;S=Math.min(W,H*1.05);
+ dpr=Math.min(devicePixelRatio||1,1.6);
+ const mobile=W<=740;
+ cw=mobile?8.9:(W>1700?10.9:10);ch=mobile?15.8:(W>1700?18.3:17);fontSize=mobile?13:(W>1700?15:14);
+ cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.textBaseline='middle';ctx.font=`700 ${fontSize}px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace`;
+ glow.width=Math.ceil(W*.32);glow.height=Math.ceil(H*.32);
+ noise=Float32Array.from({length:cols*rows},()=>Math.random()*.09-.045);
+ if(!mouse.active){mouse.x=W*.76;mouse.y=H*.48;}
+}
+function addBurst(x,y,force=1.5){
+ burst.push({x,y,force,age:0});if(burst.length>8)burst.shift();
+ for(const b of blobs){let dx=b.x-x,dy=b.y-y,dist=Math.hypot(dx,dy)||1,range=S*.55;
+  if(dist<range){let power=(1-dist/range)*force*S*.11;b.vx+=dx/dist*power;b.vy+=dy/dist*power;}
+ }
+ if(paused||reduce)paint();
+}
+function step(dt){
+ t+=dt;
+ for(const b of blobs){
+  const p=b.phase,spd=b.speed;
+  let tx=(b.ax+(W<740?-.055:0)+Math.sin(t*spd+p)*.065+Math.sin(t*.19+p*1.8)*.042)*W;
+  let ty=(b.ay+Math.sin(t*spd*.72+p*1.6)*.085+Math.cos(t*.22+p)*.048)*H;
+  // A weak spring returns disturbed blobs to their slow convection currents.
+  const stiffness=4.0,drag=Math.exp(-dt*3.1);
+  b.vx=(b.vx+(tx-(tx+b.dx))*stiffness*dt)*drag;
+  b.vy=(b.vy+(ty-(ty+b.dy))*stiffness*dt)*drag;
+  b.dx=clamp(b.dx+b.vx*dt,-S*.34,S*.34);b.dy=clamp(b.dy+b.vy*dt,-S*.34,S*.34);
+  b.x=tx+b.dx;b.y=ty+b.dy;
+  b.rX=b.rx*S*(W<740?1.42:1.07)*(1+Math.sin(t*.34+p)*.11);
+  b.rY=b.ry*S*(W<740?1.72:1.08)*(1+Math.cos(t*.31+p*1.3)*.11);
+ }
+ for(let i=burst.length-1;i>=0;i--){burst[i].age+=dt;if(burst[i].age>2.5)burst.splice(i,1)}
+ for(let i=trails.length-1;i>=0;i--){trails[i].age+=dt;if(trails[i].age>1.8)trails.splice(i,1)}
+ mouse.energy*=Math.exp(-dt*2.3);
+}
+function field(x,y){
+ const xx=x+Math.sin(y*.009+t*.45+Math.sin(x*.003+t*.2)) *S*.035+Math.sin(y*.017-t*.31)*S*.017;
+ const yy=y+Math.sin(x*.010-t*.28)*S*.029+Math.sin(x*.003+y*.004+t*.15)*S*.013;
+ let v=0;
+ for(const b of blobs){let dx=(xx-b.x)/b.rX,dy=(yy-b.y)/b.rY,d=dx*dx+dy*dy;
+  if(d<9)v+=Math.exp(-d*.91);
+ }
+ if(mouse.active&&mouse.energy>.015){const dx=(x-mouse.x)/(S*.12),dy=(y-mouse.y)/(S*.12);v+=Math.exp(-(dx*dx+dy*dy)*.85)*mouse.energy*.62;}
+ for(const a of burst){const radius=S*(.10+a.age*.10);const dx=(x-a.x)/radius,dy=(y-a.y)/radius;const d=dx*dx+dy*dy;
+  if(d<8)v+=a.force*Math.exp(-d*1.45)*Math.exp(-a.age*1.7);
+ }
+ for(const a of trails){const dx=(x-a.x)/(S*.09),dy=(y-a.y)/(S*.09),d=dx*dx+dy*dy;
+  if(d<8)v+=a.force*Math.exp(-d*1.12)*Math.exp(-a.age*1.7);
+ }
+ return v;
+}
+function drawGlow(){
+ const sw=glow.width/W,sh=glow.height/H,p=colorsets[theme];gc.clearRect(0,0,glow.width,glow.height);
+ gc.globalCompositeOperation='screen';
+ for(const b of blobs){const x=b.x*sw,y=b.y*sh,rx=b.rX*sw*1.38,ry=b.rY*sh*1.38;
+  gc.save();gc.translate(x,y);gc.scale(1,ry/rx);
+  const g=gc.createRadialGradient(0,0,0,0,0,rx);
+  g.addColorStop(0,p.colors[3]+'80');g.addColorStop(.4,p.colors[2]+'47');g.addColorStop(.75,p.colors[1]+'1e');g.addColorStop(1,p.colors[0]+'00');
+  gc.fillStyle=g;gc.fillRect(-rx,-rx,rx*2,rx*2);gc.restore();
+ }
+ gc.globalCompositeOperation='source-over';
+}
+function paint(){
+ const start=performance.now();ctx.clearRect(0,0,W,H);
+ const yphase=t*.23;let n=0;
+ for(let row=0;row<rows;row++){
+  const y=row*ch+ch*.5,yn=y/H;
+  for(let col=0;col<cols;col++,n++){
+   const x=col*cw+cw*.5;
+   let v=field(x,y)+noise[n];
+   if(v<.67)continue;
+   const strength=clamp((v-.67)/1.92,0,1);
+   // Dark negative space and a bright, layered molten core.
+   const variation=Math.sin(col*1.74+row*2.39+t*.8)*.34+noise[n]*2.1;
+   const gi=clamp(Math.floor(strength*(glyphs.length-.001)+variation),0,glyphs.length-1);
+   const wave=Math.sin(x*.0054-y*.0042+yphase)*.085+Math.sin(y*.007-t*.26)*.05;
+   const shade=clamp(.10+strength*.64+wave+Math.sin(x*.004+y*.006+t*.19)*.105+(1-yn)*.07,0,1);
+   ctx.fillStyle=lut[Math.round(shade*63)][clamp(Math.round(2+strength*5),0,7)];
+   ctx.fillText(glyphs[gi],col*cw,y);
+  }
+ }
+ for(const a of burst){
+  if(a.age>.85)continue;
+  const r=S*(.07+a.age*.18),opacity=(1-a.age/.85)*.42;
+  ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle=colorsets[theme].accent;
+  for(let k=0;k<28;k++){
+   let theta=k/28*Math.PI*2+(a.age*.43),x=a.x+Math.cos(theta)*r,y=a.y+Math.sin(theta)*r;
+   ctx.fillText(k%3===0?'+':'·',x,y);
+  }ctx.restore();
+ }
+ drawGlow();draws++;paintMs+=performance.now()-start;
+}
+function frame(ms){
+ if(!prev)prev=ms;
+ const dt=Math.min((ms-prev)/1000,.045);prev=ms;
+ if(!paused&&!reduce)step(dt);
+ else if(draws===0)step(.016);
+ // 30ish fps renders with fully smooth parametric motion in between.
+ if(ms-lastDraw>33&&!paused&&!reduce){lastDraw=ms;paint();}
+ if(mouse.active&&mouse.kind==='mouse'){
+  cursorX+=(mouse.x-cursorX)*.19;cursorY+=(mouse.y-cursorY)*.19;
+  cursor.style.transform=`translate3d(${cursorX-22}px,${cursorY-22}px,0)`;
+ }
+ requestAnimationFrame(frame);
+}
+function pointerMove(e){
+ const x=e.clientX,y=e.clientY,was=mouse.active,dx=was?clamp(x-mouse.px,-70,70):0,dy=was?clamp(y-mouse.py,-70,70):0;
+ mouse.active=true;mouse.kind=e.pointerType||'mouse';mouse.px=x;mouse.py=y;mouse.x=x;mouse.y=y;
+ mouse.energy=clamp(mouse.energy+Math.hypot(dx,dy)/75,.25,1.25);
+ if(mouse.kind==='mouse'){document.body.classList.add('pointer-active')}else{document.body.classList.remove('pointer-active')}
+ const reach=S*.40;
+ if(dx||dy){for(const b of blobs){const d=Math.hypot(x-b.x,y-b.y);
+  if(d<reach){const strength=(1-d/reach)**1.45*(mouse.down?15:6);b.vx+=dx*strength;b.vy+=dy*strength;}
+ }}
+ if(mouse.down&&performance.now()-mouse.lastTrail>75){trails.push({x,y,force:.75,age:0});if(trails.length>13)trails.shift();mouse.lastTrail=performance.now();}
+ if(reduce){step(.016);paint();}
+}
+layer.addEventListener('pointermove',pointerMove,{passive:true});
+layer.addEventListener('pointerdown',e=>{
+ mouse.down=true;pointerMove(e);addBurst(e.clientX,e.clientY,1.5);
+ try{layer.setPointerCapture(e.pointerId)}catch(_){}
+ if(reduce){step(.016);paint();}
+});
+layer.addEventListener('pointerup',e=>{mouse.down=false;try{layer.releasePointerCapture(e.pointerId)}catch(_){}});
+layer.addEventListener('pointercancel',()=>{mouse.down=false;mouse.active=false;document.body.classList.remove('pointer-active')});
+layer.addEventListener('pointerleave',()=>{if(!mouse.down){mouse.active=false;document.body.classList.remove('pointer-active')}});
+$('stir').addEventListener('click',()=>{addBurst(W*.74,H*.45,2.5);setTimeout(()=>addBurst(W*.88,H*.66,1.75),150);setTimeout(()=>addBurst(W*.57,H*.25,1.5),310);if(reduce){step(.016);paint();}});
+$('mood').addEventListener('click',()=>{set(theme+1);addBurst(W*.76,H*.49,1.5);if(reduce)paint();});
+$('pause').addEventListener('click',()=>{paused=!paused;document.body.classList.toggle('is-paused',paused);const el=$('pause');el.setAttribute('aria-pressed',String(paused));el.innerHTML=paused?'RESUME MOTION <span aria-hidden="true">▶</span>':'PAUSE MOTION <span aria-hidden="true">Ⅱ</span>';if(!paused)prev=0;});
+window.addEventListener('resize',()=>{resize();paint();},{passive:true});
+document.addEventListener('visibilitychange',()=>{prev=0;});
+window.addEventListener('keydown',e=>{if(e.target.closest('button,a,input'))return;if(e.key.toLowerCase()==='m'&&!e.repeat)$('mood').click();if(e.key===' '&&!e.repeat){e.preventDefault();$('stir').click();}});
+const media=matchMedia('(prefers-reduced-motion: reduce)');media.addEventListener?.('change',e=>{reduce=e.matches;prev=0;if(reduce)paint();});
+if(('ontouchstart' in window)||navigator.maxTouchPoints>0)$('gesture-label').innerHTML='TOUCH TO DISTURB<br>DRAG TO MAKE WAVES';
+set(0);resize();step(.016);paint();requestAnimationFrame(frame);
+// Small observability surface for testing and performance inspection.
+window.__meltform={stats:()=>({frames:draws,meanPaintMs:Math.round(paintMs/Math.max(1,draws)*10)/10,activeBursts:burst.length,theme:colorsets[theme].name,paused,cols,rows}),sample:(x,y)=>field(x,y)};
+})();
+</script>
+</body>
+</html>

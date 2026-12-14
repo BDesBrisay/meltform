@@ -1,0 +1,56 @@
+name: builtwright
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Check flows, coverage and spec
+        run: npx builtwright check
+
+      - name: Run every flow
+        if: success() || failure()
+        run: npx builtwright run
+
+      - name: Upload the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: builtwright-report
+          path: ./.builtwright/report
+          if-no-files-found: ignore
+
+      - name: Summarize the evidence
+        id: summary
+        if: always() && github.event_name == 'pull_request' && hashFiles('./.builtwright/report/report.json') != ''
+        run: |
+          npx builtwright report --summary > .builtwright/comment.md
+          echo "Screenshots, traces and the full report: [builtwright-report](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> .builtwright/comment.md
+
+      - name: Comment the evidence on the PR
+        if: always() && steps.summary.outcome == 'success'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: builtwright
+          path: ./.builtwright/comment.md

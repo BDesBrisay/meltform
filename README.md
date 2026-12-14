@@ -1,11 +1,8 @@
-# MELTFORM
+# MELTFORM Lava Lab
 
-MELTFORM is a full-screen ASCII lava lamp. Move the pointer or drag across the screen to stir the lava. The page includes four color palettes and a pause control.
+Build a lava lamp by mixing six glass shapes, six bases, eight palettes, and six fluids. Choose a preset, drag through the lamp to stir it, or open the preview fullscreen. Copy a design link or save the preview as a PNG.
 
-[Try MELTFORM](https://bdesbrisay.github.io/meltform/)
+- [Open Lava Lab](https://bdesbrisay.github.io/meltform/)
+- [Open the original ASCII lamp](https://bdesbrisay.github.io/meltform/ambient.html)
 
-Open `index.html` in a browser to run it locally. The single HTML file works offline and has no dependencies.
-
-- Click **Disturb the peace** or press **Space** to create a burst.
-- Click the palette button or press **M** to cycle through the colors.
-- Click **Pause motion** to freeze the animation. The page also respects the browser’s reduced-motion preference.
+The app is static and needs no runtime packages or external asset requests. To preview it locally, run `npm run dev` with Python 3 available and open http://127.0.0.1:49317. To run the browser flows, use `npm ci`, `npx playwright install chromium`, and `npm test`.

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "npx --no-install builtwright check --hook cursor",
+        "timeout": 300,
+        "loop_limit": 3
+      }
+    ]
+  }
+}
