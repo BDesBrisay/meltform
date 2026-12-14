@@ -16,6 +16,14 @@ export default defineFlow({
       const bounds = (await lamp.boundingBox())!;
       expect(bounds.y + bounds.height).toBeLessThanOrEqual((await button("Stir").boundingBox())!.y);
     });
+    await check("Copy, PNG and Share keep separate touch targets on small phones", async () => {
+      const copy = (await button("Copy ASCII").boundingBox())!;
+      const png = (await button("Save PNG").boundingBox())!;
+      const share = (await button("Copy design link").boundingBox())!;
+      expect(png.x - (copy.x + copy.width)).toBeGreaterThanOrEqual(4);
+      expect(share.x - (png.x + png.width)).toBeGreaterThanOrEqual(4);
+      expect(share.x + share.width).toBeLessThanOrEqual(320);
+    });
     await check("Changing the base and fluid keeps the lamp in view, even in landscape", async () => {
       await button("Base").click();
       await button("Copper").click();

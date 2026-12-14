@@ -848,6 +848,13 @@ dialog button {
   .actions {
     gap: 7px;
   }
+  /* Ignore formatting whitespace when the long button labels collapse. */
+  .mode-switch button,
+  .actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   .mode-switch button::before,
   .actions button::before,
   #reset::before {
@@ -1033,7 +1040,14 @@ dialog button {
   }
   .mode-switch,
   .actions {
-    gap: 0;
+    gap: 5px;
+  }
+  .actions button:not(#share)::before,
+  .actions button:not(#share)::after {
+    content: none;
+  }
+  .actions {
+    gap: 10px;
   }
   #categories button {
     font-size: 11px;

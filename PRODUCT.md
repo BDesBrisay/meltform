@@ -92,6 +92,7 @@ The lamp, part picker, presets and ASCII mode stay within reach on a phone.
 _Starts from `home`._
 
 - The preview and customizer fit a 320-pixel screen
+- Copy, PNG and Share keep separate touch targets on small phones
 - Changing the base and fluid keeps the lamp in view, even in landscape
 - The original ASCII lamp is still available
 
